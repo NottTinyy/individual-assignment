@@ -1,0 +1,50 @@
+create database individualassignment;
+Query OK, 1 row affected (0.007 sec)
+
+create table Department(deptNo int not null, deptName varchar(50) not null, mgrEmpNo int, primary key(deptNo));
+Query OK, 0 rows affected (0.017 sec)
+
+create table Employee(empNo int not null, fName varchar(50) not null, lName varchar(50) not null, address varchar(100), DOB date, sex char(1) check (sex In ('M','F')), position varchar(20) check(position IN ('Manager', 'Team Leader', 'Analyst', 'Software Developer')), deptNo int not null, primary key (empNo), foreign key (deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.021 sec)
+
+alter table Department
+    ->     add constraint fk_manager
+    ->     foreign key (mgrEmpNo) REFERENCES Employee(empNo);
+Query OK, 0 rows affected (0.051 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+ create table Project (projNo int not null, projName varchar(100) not null, deptNo int not null, primary key (projNo), foreign key (deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.014 sec)
+
+create table WorksOn(empNo int not null, projNo int not null, dateWorked date not null, hoursWorked int check(hoursWorked between 0 and 40), primary key(empNo, projNo, dateWorked), foreign key (empNo) references Employee(empNo), foreign key (projNo) references Project(projNo));
+Query OK, 0 rows affected (0.016 sec)
+
+create view FemaleManagerProjects as select p.projNo, p.projName, p.deptNo from Project p
+    -> join Department d on p.deptNo = d.deptNo
+    -> join Employee e on d.mgrEmpNo = e.empNo
+    -> where e.sex = 'F'
+    -> order by p.projNo;
+Query OK, 0 rows affected (0.013 sec)
+
+create view EmpProjectDetails as
+    -> select e.empNo, e.fname, e.lname, p.projName, w.hoursWorked
+    -> from Employee e
+    -> join Workson w on e.empNo = w.empNo
+    -> join Project p on w.projNo = p.projNo;
+Query OK, 0 rows affected (0.010 sec)
+
+create view EmpProject(empNo, projNo, totalHours)
+    -> as select w.empNo, w.projNo, sum(hoursWorked)
+    -> from Employee e, Project p, WorksOn w
+    -> where e.empNo = w.empNo and p.projNo = w.projNo
+    -> group by w.empNo, w.projNo;
+Query OK, 0 rows affected (0.011 sec)
+
+7.28 create table ExpensiveParts_Mat as
+select distinct partNo
+from Part
+where partCost > 1000;
+
+truncate table ExpensiveParts_Mat;
+insert into ExpensiveParts_Mat
+select distinct partNo from Part where partCost > 1000;
